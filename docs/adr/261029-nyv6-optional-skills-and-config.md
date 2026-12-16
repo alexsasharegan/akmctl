@@ -32,3 +32,7 @@ Removal is the tool's first deletion outside a migration, so it is narrow: it on
 - The tool still never commits; the skill does, and only when the key is on.
 - More optional skills can use the same mechanism later.
 - The questionnaire is plain y/N prompts; a Bubble Tea wizard is deferred (work item 261029-95f2).
+
+## Errata
+
+- 2026-12-15: ADR 261215-0e7m narrows "the tool never stages or commits" for one command of the CLI binding: with `git_commits` on, `akmctl commit` stages the paths it names and commits them with the step message. With `git_commits` off the tool still never touches git, and the API and HTTP binding never commit. The rest of this decision is unchanged.

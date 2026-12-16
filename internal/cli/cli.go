@@ -19,6 +19,10 @@ import (
 // -ldflags "-X github.com/alexsasharegan/akmctl/internal/cli.Version=0.1.0".
 var Version = "0.0.0-dev"
 
+// AgentEnv names the environment variable that gives --as its value when the
+// flag is left out (claim). The flag wins.
+const AgentEnv = "AKM_AGENT"
+
 // positional names the parameter that takes the positional arguments.
 var positional = map[string][]string{"search": {"text"}, "show": {"id"}, "find": {"id"}, "when": {"id"}, "new": {"kind", "slug"}, "close": {"id", "status"}, "claim": {"id"}, "release": {"id"}, "init": {"dir"}, "set": {"id"}, "section": {"id", "name"}, "tick": {"id", "item"}, "remove": {"id", "item"}, "log": {"id", "text"}, "skills": {"mode"}}
 
@@ -58,6 +62,12 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 	if op == "split" {
 		return runSplit(args[1:], stdout, stderr, cwd)
 	}
+	if op == "path" {
+		return runPath(args[1:], stdout, stderr, cwd)
+	}
+	if op == "commit" {
+		return runCommit(args[1:], stdout, stderr, cwd)
+	}
 	known := api.Params(op)
 	if known == nil || !isOp(op) {
 		fmt.Fprintf(stderr, "akmctl: unknown command %q (try: akmctl help)\n", op)
@@ -67,6 +77,7 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 	req := api.Request{}
 	var pos []string
 	yes, noInput := false, false
+	showWarnings := false // check: print every warning, not only their count
 	rest := args[1:]
 	for i := 0; i < len(rest); i++ {
 		a := rest[i]
@@ -123,6 +134,13 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 			}
 			req["done"] = false
 			continue
+		case "warnings":
+			if op != "check" {
+				fmt.Fprintf(stderr, "akmctl: --warnings belongs to check\n")
+				return 2
+			}
+			showWarnings = true
+			continue
 		case "out":
 			v, _ := value()
 			outFile = v
@@ -167,6 +185,7 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 			continue
 		case "format":
 			v, ok := value()
+			v = strings.ToLower(v)
 			if !ok || (v != "json" && v != "table" && v != "ids") {
 				fmt.Fprintln(stderr, "akmctl: --format needs json, table or ids")
 				return 2
@@ -261,7 +280,7 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 			for _, kv := range pos[1:] {
 				k, raw, ok := strings.Cut(kv, "=")
 				if !ok || k == "" {
-					fmt.Fprintf(stderr, "akmctl set: %q is not key=value\n", kv)
+					fmt.Fprintf(stderr, "akmctl set: %q is not key=value; set takes fields as key=value arguments, not flags: akmctl set <id> status=ready priority=2\n%s", kv, usageHint(op))
 					return 2
 				}
 				changes[k] = parseFieldValue(k, raw)
@@ -288,7 +307,7 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		}
 	case op == "tick" || op == "remove":
 		if len(pos) > 2 {
-			fmt.Fprintf(stderr, "akmctl %s: unexpected argument %q\n", op, pos[2])
+			fmt.Fprintf(stderr, "akmctl %s: unexpected argument %q\n%s", op, pos[2], usageHint(op))
 			return 2
 		}
 		for i, v := range pos {
@@ -301,11 +320,22 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		}
 	default:
 		if len(pos) > len(names) {
-			fmt.Fprintf(stderr, "akmctl %s: unexpected argument %q\n", op, pos[len(names)])
+			fmt.Fprintf(stderr, "akmctl %s: unexpected argument %q\n%s", op, pos[len(names)], usageHint(op))
 			return 2
 		}
 		for i, v := range pos {
 			req[names[i]] = v
+		}
+	}
+	foldEnums(op, req)
+	if _, takesAs := known["as"]; takesAs {
+		if _, given := req["as"]; !given {
+			if v := strings.TrimSpace(os.Getenv(AgentEnv)); v != "" {
+				req["as"] = v
+			} else if spec, _ := api.Param(op, "as"); spec.Required {
+				fmt.Fprintf(stderr, "akmctl %s: no claim name: pass --as <name> or set %s (a name unique to this session, for example claude-sonnet-5-5-fix-parser)\n%s", op, AgentEnv, usageHint(op))
+				return 2
+			}
 		}
 	}
 	info := api.Info{Name: "akmctl", Version: Version}
@@ -369,8 +399,16 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		}
 		fmt.Fprintln(stderr, "akmctl: handoff written to", outFile)
 	}
-	print(stdout, stderr, format, op, resp, aerr == nil)
+	if op == "check" && format == "table" && aerr == nil {
+		// --rules asks for named rules: show what they find, warnings too
+		checkText(stdout, resp, showWarnings || req["rules"] != nil)
+	} else {
+		print(stdout, stderr, format, op, resp, aerr == nil)
+	}
 	if aerr != nil {
+		if format != "json" {
+			teach(stderr, op, req, aerr)
+		}
 		return 2
 	}
 	if clean, ok := resp.Get("clean"); ok && clean == false {
@@ -699,26 +737,7 @@ func text(w io.Writer, op string, resp api.Obj) {
 		sk, _ := resp.Get("skipped")
 		fmt.Fprintf(w, "%v AKM step commits checked, %v other commits skipped\n", ck, sk)
 	case "check":
-		fs, _ := resp.Get("findings")
-		for _, f := range fs.([]api.Obj) {
-			file, _ := f.Get("file")
-			line, _ := f.Get("line")
-			rule, _ := f.Get("rule")
-			sev, _ := f.Get("severity")
-			msg, _ := f.Get("message")
-			loc := ""
-			if file != nil {
-				loc = fmt.Sprint(file)
-				if line != nil {
-					loc += fmt.Sprintf(":%v", line)
-				}
-				loc += ": "
-			}
-			fmt.Fprintf(w, "%s[%v] %v %v\n", loc, sev, rule, msg)
-		}
-		e, _ := resp.Get("errors")
-		wn, _ := resp.Get("warnings")
-		fmt.Fprintf(w, "%v errors, %v warnings\n", e, wn)
+		checkText(w, resp, true)
 	case "init":
 		dir, _ := resp.Get("dir")
 		wr, _ := resp.Get("written")
@@ -849,6 +868,42 @@ func text(w io.Writer, op string, resp api.Obj) {
 	}
 }
 
+// checkText prints the findings of check and the count line. With all false it
+// prints the errors and only the number of warnings: a clean repository can hold
+// many standing warnings, and an agent that checks before each commit needs the
+// errors (work item 261215-zkc7). The count line always starts "N errors, M warnings".
+func checkText(w io.Writer, resp api.Obj, all bool) {
+	fs, _ := resp.Get("findings")
+	hidden := 0
+	for _, f := range fs.([]api.Obj) {
+		file, _ := f.Get("file")
+		line, _ := f.Get("line")
+		rule, _ := f.Get("rule")
+		sev, _ := f.Get("severity")
+		msg, _ := f.Get("message")
+		if sev != "E" && !all {
+			hidden++
+			continue
+		}
+		loc := ""
+		if file != nil {
+			loc = fmt.Sprint(file)
+			if line != nil {
+				loc += fmt.Sprintf(":%v", line)
+			}
+			loc += ": "
+		}
+		fmt.Fprintf(w, "%s[%v] %v %v\n", loc, sev, rule, msg)
+	}
+	e, _ := resp.Get("errors")
+	wn, _ := resp.Get("warnings")
+	if hidden > 0 {
+		fmt.Fprintf(w, "%v errors, %v warnings (not shown; akmctl check --warnings prints them)\n", e, wn)
+		return
+	}
+	fmt.Fprintf(w, "%v errors, %v warnings\n", e, wn)
+}
+
 // writeDiff prints the diff of a dry run in unified form.
 func writeDiff(w io.Writer, d api.Obj) {
 	p, _ := d.Get("path")
@@ -869,9 +924,9 @@ func writeDiff(w io.Writer, d api.Obj) {
 }
 
 func usage(w io.Writer) {
-	ops := append(api.Operations(), "ui", "split")
+	ops := append(api.Operations(), "ui", "split", "path", "commit")
 	sort.Strings(ops)
-	fmt.Fprintf(w, "usage: akmctl <command> [flags]\n\ncommands: %s\n\nglobal flags: --repo <dir> (the root as given: it must hold the manifest; leave it out to find the root from the working directory)  --format json|table|ids\nmigrate flags: --mode report|plan|apply-safe|handoff  --target <version>  --acknowledge-backup  --migration <file>  --out <file>\ninit: akmctl init [dir] [--docs-dir <name>] [--wikilinks|--no-wikilinks] [--git-commits|--no-git-commits] [--git-init|--no-git-init] [--yes|--no-input]  (writes missing files, never overwrites; asks on a terminal)\nconfig: akmctl config  |  akmctl config git-commits on|off [--yes] [--dry-run]\nskills: akmctl skills [status|install|update] [--yes] [--dry-run]  (install adds missing skills, update refreshes them and retires renamed ones)\nsplit: akmctl split <id> <slug>... [--kind <kind>] [--priority <n>]  (files one raw child per slug under <id>, prints each commit message, then what the parent still needs; changes nothing else)\nagents: akmctl agents  (prints the AGENTS.md init would write for this repository; writes nothing)\nui flags: --port <n> (default: any free port)  --open\n", strings.Join(ops, ", "))
+	fmt.Fprintf(w, "usage: akmctl <command> [flags]\n\ncommands: %s\n\nglobal flags: --repo <dir> (the root as given: it must hold the manifest; leave it out to find the root from the working directory)  --format json|table|ids\nmigrate flags: --mode report|plan|apply-safe|handoff  --target <version>  --acknowledge-backup  --migration <file>  --out <file>\ninit: akmctl init [dir] [--docs-dir <name>] [--wikilinks|--no-wikilinks] [--git-commits|--no-git-commits] [--git-init|--no-git-init] [--yes|--no-input]  (writes missing files, never overwrites; asks on a terminal)\nconfig: akmctl config  |  akmctl config git-commits on|off [--yes] [--dry-run]\nskills: akmctl skills [status|install|update] [--yes] [--dry-run]  (install adds missing skills, update refreshes them and retires renamed ones)\nsplit: akmctl split <id> <slug>... [--kind <kind>] [--priority <n>]  (files one raw child per slug under <id>, prints each commit message, then what the parent still needs; changes nothing else)\ncommit: akmctl commit <id> [path...] [-m <message>] [--trailer \"Key: value\"]... [--dry-run]  (git_commits on only: check, stage by path, commit with the step message; trailers also from AKM_COMMIT_TRAILERS)\npath: akmctl path <id> [--abs]  (prints the record's path, repository-relative or absolute, wherever it lives; for f=\"$(akmctl path <id>)\")\nagents: akmctl agents  (prints the AGENTS.md init would write for this repository; writes nothing)\nui flags: --port <n> (default: any free port)  --open\n", strings.Join(ops, ", "))
 }
 
 var _ = os.Stdout

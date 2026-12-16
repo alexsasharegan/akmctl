@@ -168,7 +168,7 @@ func opMigrate(repo *record.Repo, q Request) (Obj, *Error) {
 	// the target's rules: this release has one rule set, so only its own version can be checked
 	var findings []check.Finding
 	if to == check.LayoutVersion {
-		findings = check.Run(repo, check.Options{}).Findings
+		findings = check.Run(repo, check.Options{AsOf: clock(q)}).Findings
 	}
 	asObjs := func() []Obj {
 		out := make([]Obj, 0, len(findings))
@@ -264,7 +264,7 @@ func opMigrate(repo *record.Repo, q Request) (Obj, *Error) {
 	if err := repo.Reload(); err != nil {
 		return nil, unreadable(err)
 	}
-	findings = check.Run(repo, check.Options{}).Findings
+	findings = check.Run(repo, check.Options{AsOf: clock(q)}).Findings
 	return finish(results, newState), nil
 }
 

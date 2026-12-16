@@ -23,6 +23,8 @@ One commit per logical step:
 
 ## How
 
+The short way: `akmctl commit <id> [path...]` does steps 1 to 4 below in one call. It runs the error-level check, stages the item's file and the paths you name (by path), and commits only those with the step message, then prints the hash. Give the code files this step changed as paths. For a `## Next` checkpoint, which is not a step, add `-m "<what happened>"`. Set your attribution once per session: `export AKM_COMMIT_TRAILERS="Assisted-by: <agent and model>"` (or `--trailer "Key: value"`, repeatable). `--dry-run` shows the message and paths. The rest of this section is what it does, and the way to commit by hand.
+
 1. Run `akmctl check`; fix errors first.
 2. Stage ONLY by path: the work item, the roadmap, the ADR index and the code files this step changed. Never `git add -A` or `git add .`.
 3. Leave unrelated dirty files alone: do not stage, stash, revert or commit them.
@@ -37,5 +39,5 @@ Before a push, `akmctl commits --range origin/main..HEAD` checks that each step 
 
 ## Never
 
-- Push, tag, amend, rebase or rewrite history.
+- Push, tag, amend, rebase or rewrite history (`akmctl commit` never does any of these).
 - Use `--no-verify`. If a hook fails, fix the cause and make a new commit; the failed one did not happen.

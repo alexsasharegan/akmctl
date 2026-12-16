@@ -9,7 +9,7 @@ $ akmctl claim 261029-atxk --as other
 akmctl: refused: 261029-atxk is claimed by demo-agent
 ```
 
-Claim with a name unique to the session, such as `claude-sonnet-5-5`: two sessions that share a name look like one holder.
+Claim with a name unique to the session, such as `claude-sonnet-5-5`: two sessions that share a name look like one holder. Set `AKM_AGENT` to that name (`export AKM_AGENT=claude-sonnet-5-5-fix-parser`) and `claim` takes it when `--as` is left out; an explicit `--as` wins.
 
 `claimed_at` is UTC (`YYYY-MM-DDTHH:MM`, no `Z`). The dates beside it (`updated`) are local days and the Log line carries local time with its offset, so a `claimed_at` that looks hours ahead or behind is not a clock error. Do not edit it.
 

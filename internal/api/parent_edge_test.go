@@ -138,7 +138,7 @@ func TestBlockedByCyclesThroughTheParentTree(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo, _ := record.Load(root)
-	res := check.Run(repo, check.Options{})
+	res := check.Run(repo, check.Options{AsOf: fixtureDay})
 	if len(res.Findings) != 1 || res.Findings[0].Rule != "WK19" {
 		t.Fatalf("want the WK19 warning only: %+v", res.Findings)
 	}

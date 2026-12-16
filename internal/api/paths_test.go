@@ -68,7 +68,7 @@ func TestWritesFollowTheManifestFolders(t *testing.T) {
 	wantCode(t, root, "section", Request{"id": a2b3, "name": "Log", "text": "x", "mode": "append"}, "refused", "closed")
 	wantCode(t, root, "set", Request{"id": a2b3, "changes": map[string]any{"status": "ready"}}, "refused", "rule")
 	repo, _ := record.Load(root)
-	for _, f := range check.Run(repo, check.Options{}).Findings {
+	for _, f := range check.Run(repo, check.Options{AsOf: fixtureDay}).Findings {
 		if f.Severity == "E" {
 			t.Errorf("finding %+v", f)
 		}

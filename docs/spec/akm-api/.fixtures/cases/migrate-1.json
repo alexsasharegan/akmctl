@@ -1,11 +1,11 @@
 {
   "name": "a repository on the current layout has nothing to migrate",
   "repo": "basic",
-  "request": {},
+  "request": {"as_of": "2026-10-28"},
   "expected": {
     "api_version": "0.4",
     "operation": "migrate",
-    "request": {},
+    "request": {"as_of": "2026-10-28"},
     "ok": true,
     "mode": "report",
     "from": "0.4.0",

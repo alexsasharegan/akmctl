@@ -28,28 +28,12 @@ func runAgents(args []string, stdout, stderr io.Writer, cwd string) int {
 			return 2
 		}
 	}
-	root, err := record.FindRoot(repoDir)
-	if given {
-		root, err = repoDir, nil
-		if e := insideRepository("agents", repoDir); e != nil {
-			err = e
-		}
-	}
-	if err == nil {
-		if _, found, lerr := record.Locate(root); lerr != nil {
-			err = lerr
-		} else if !found {
-			err = fmt.Errorf("%s has no manifest (run akmctl init first)", root)
-		}
-	}
-	var repo *record.Repo
-	if err == nil {
-		repo, err = record.Load(root)
-	}
+	repo, err := openRepo("agents", repoDir, given)
 	if err != nil {
 		fmt.Fprintln(stderr, "akmctl agents:", err)
 		return 2
 	}
+	root := repo.Root
 	abs, err := filepath.Abs(root)
 	if err != nil {
 		abs = root
@@ -65,4 +49,28 @@ func runAgents(args []string, stdout, stderr io.Writer, cwd string) int {
 	}
 	fmt.Fprint(stdout, text)
 	return 0
+}
+
+// openRepo loads the repository of a command-line-only command: the root found
+// from repoDir, or repoDir as given with --repo. A root with no manifest is an
+// error.
+func openRepo(cmd, repoDir string, given bool) (*record.Repo, error) {
+	root, err := record.FindRoot(repoDir)
+	if given {
+		root, err = repoDir, nil
+		if e := insideRepository(cmd, repoDir); e != nil {
+			err = e
+		}
+	}
+	if err == nil {
+		if _, found, lerr := record.Locate(root); lerr != nil {
+			err = lerr
+		} else if !found {
+			err = fmt.Errorf("%s has no manifest (run akmctl init first)", root)
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return record.Load(root)
 }

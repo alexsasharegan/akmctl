@@ -790,6 +790,11 @@ const blockerMax = 60
 // The first blocker is always named, however long.
 func blockerList(doc *frontmatter.Doc) string {
 	v, ok := doc.Get("blocked_by")
+	return blockerText(v, ok)
+}
+
+// blockerText names the first blockers of a blocked_by value, within blockerMax.
+func blockerText(v frontmatter.Value, ok bool) string {
 	if !ok || len(v.Items) == 0 {
 		return "its blocker"
 	}

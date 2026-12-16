@@ -161,7 +161,7 @@ akmctl config git-commits on       # install the akm-commit skill (needs a git r
 akmctl config git-commits off      # remove it again; it shows what it will remove and asks first
 ```
 
-With `git-commits` on, agents commit after each logical step (a status change, or a "next step" checkpoint). The tool itself never stages or commits anything; only the skill tells the agent to.
+With `git-commits` on, agents commit after each logical step (a status change, or a "next step" checkpoint). The tool stages and commits only when asked, through `akmctl commit <id> [path...]`: it checks, stages the item and the paths named, and commits them with the step's message (`AKM_COMMIT_TRAILERS` adds attribution). With `git-commits` off, the tool never touches git.
 
 ## Obsidian Bases
 
@@ -185,10 +185,11 @@ Done when:
 EOF
 # the task is now "ready": it has a goal and a way to know when it is done
 
+akmctl section 261029-6p3c Next --text "Build the form."
 akmctl claim 261029-6p3c --as alex
 # status: active, claimed_by: alex. Other people and agents see that it is taken
+# (claim refuses an empty Next; with AKM_AGENT=alex in the environment, --as can be left out)
 
-akmctl section 261029-6p3c Next --text "Build the form."
 akmctl section 261029-6p3c Log --mode append --text "- 2026-10-29: form built"
 # keep Next current and add dated Log lines as you work
 
@@ -205,7 +206,7 @@ The file's status goes `raw`, `ready`, `active`, `done`. `close` also moves it i
 ## What the unstable releases do not do
 
 - It does not support adding AKM to an existing repository (`migrate` is there but is not a supported path before 1.0.0).
-- It never stages, commits or pushes; the optional skill does the committing, only when you turn it on.
+- It never pushes, and it commits only through `akmctl commit` with `git-commits` on.
 - Windows is best effort: the tool builds and the tests run there, but a Windows-only problem does not block a release before 1.0.0.
 
 ---

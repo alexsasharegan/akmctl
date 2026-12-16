@@ -100,7 +100,7 @@ func TestWritesOnACRLFCheckout(t *testing.T) {
 func TestIndexOnACRLFCheckout(t *testing.T) {
 	t.Parallel()
 	root := crlfRepo(t)
-	resp := mustOK(t, root, "check", Request{})
+	resp := mustOK(t, root, "check", Request{"as_of": "2026-10-28"})
 	fs, _ := resp.Get("findings")
 	for _, f := range fs.([]Obj) {
 		if rule, _ := f.Get("rule"); rule == "A4" {

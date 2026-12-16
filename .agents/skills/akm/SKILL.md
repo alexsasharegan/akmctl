@@ -5,7 +5,7 @@ description: Use the akmctl tool to read and change AKM records (work items, ADR
 
 # akm
 
-AKM keeps a repository's decisions, direction and work as Markdown records. `akmctl` reads, writes and checks them; it never stages, commits or pushes.
+AKM keeps a repository's decisions, direction and work as Markdown records. `akmctl` reads, writes and checks them. It never pushes, and it stages and commits only through `akmctl commit`, which works only when the repository's `git_commits` is on.
 
 The repository's `AGENTS.md` wins over this skill. The procedures are in `akm-track-work` and `akm-record-decision`.
 
@@ -23,8 +23,10 @@ Read the reference before the first use of a command.
 | Read one record                          | `akmctl show <id>`         | `references/show.md`    |
 | See active, blocked and ready work       | `akmctl board`             | `references/board.md`   |
 | Get the file path of an id               | `akmctl find <id>`         | `references/find.md`    |
+| Put an item's path in a shell variable   | `akmctl path <id>`         | `references/find.md`    |
 | Read the date inside an id               | `akmctl when <id>`         | `references/when.md`    |
 | Validate the records                     | `akmctl check`             | `references/check.md`   |
+| Commit a step (git_commits on)           | `akmctl commit <id>`       | `references/commit.md`  |
 | Check step commits against their diff    | `akmctl commits`           | `references/commits.md` |
 | See what happened to the work, in order  | `akmctl history`           | `references/history.md` |
 | Regenerate the ADR index                 | `akmctl index`             | `references/index.md`   |
@@ -63,7 +65,7 @@ A repository whose `AGENTS.md` asks for ids in chat overrides this section.
 
 ## Habits
 
-- Run `akmctl check` before a commit; fix errors, read warnings.
+- Run `akmctl check` before a commit and fix the errors it prints; `akmctl check --warnings` lists the warnings it only counts.
 - If `akmctl skills` says the repository's skills are newer than your `akmctl`, read `references/skills.md` before you go on.
 - A refusal (`refused`, `stale`, `ambiguous`) is information: read `details.reason`, do not retry blindly.
 - `--format json` gives the full response when the text form is not enough.

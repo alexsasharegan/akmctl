@@ -133,6 +133,24 @@ func Params(op string) map[string]string {
 	return out
 }
 
+// ParamSpec describes one parameter of an operation for a binding's help and
+// errors: its kind, whether it is required, and its allowed values (nil when any
+// value of the kind is allowed).
+type ParamSpec struct {
+	Kind     string
+	Required bool
+	Enum     []string
+}
+
+// Param returns the description of one parameter of an operation.
+func Param(op, name string) (ParamSpec, bool) {
+	p, ok := specs[op][name]
+	if !ok {
+		return ParamSpec{}, false
+	}
+	return ParamSpec{Kind: p.kind, Required: p.required, Enum: append([]string(nil), p.enum...)}, true
+}
+
 // validate checks a request against the operation's parameters.
 func validate(op string, r Request) *Error {
 	sp, ok := specs[op]
