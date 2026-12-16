@@ -17,6 +17,7 @@ var examples = map[string]string{
 	"check":   "akmctl check",
 	"claim":   "akmctl claim 261101-m3pv --as claude-sonnet-5-5",
 	"close":   `akmctl close 261101-m3pv done --outcome "What was done and why."`,
+	"commit":  `akmctl commit 261101-m3pv internal/cli/cli.go --trailer "Assisted-by: Claude Code"`,
 	"commits": "akmctl commits",
 	"history": "akmctl history --range origin/main..HEAD",
 	"config":  "akmctl config git-commits on --dry-run",
@@ -47,7 +48,7 @@ var examples = map[string]string{
 
 // commandNames lists every command help covers: the operations and ui.
 func commandNames() []string {
-	names := append(api.Operations(), "ui", "agents", "split", "path")
+	names := append(api.Operations(), "ui", "agents", "split", "path", "commit")
 	sort.Strings(names)
 	return names
 }
@@ -60,6 +61,10 @@ func commandUsage(w io.Writer, op string) {
 	}
 	if op == "split" {
 		fmt.Fprintf(w, "usage: akmctl split [id] [slug...] [flags]\n\nflags:\n  --kind <kind>      the kind of every child\n  --priority <n>     the priority of every child (default: the parent's)\n  --as-of <text>\n  --repo <dir>  --format json|table|ids\n\nFiles one raw work item per slug under <id> (each is a `new`), prints each one's commit message, then what the parent still needs: its Goal and Next, its claim and its status. It edits none of that.\n\nexample:\n  %s\n", examples[op])
+		return
+	}
+	if op == "commit" {
+		fmt.Fprintf(w, "usage: akmctl commit <id> [path...] [flags]\n\nflags:\n  -m, --message <text>      the subject (its first line) and body; for a step it replaces the detail after <id>(<step>):\n  --trailer \"Key: value\"    a trailer after the AKM- trailers (repeatable)\n  --dry-run                 print the message and the paths; stage nothing\n  --repo <dir>\n\nOnly when git_commits is on in the manifest (with it off, akmctl never touches git). Runs check and stops on an error; stages the item's file (and its old path after a close) and each path given, by path, never git add -A; commits those paths only, with the message the write operations print: <id>(<step>): <detail> and the AKM-Step and AKM-Item trailers. A change that is not a step needs -m and gets <id>: <subject>. More trailers come from $%s (one per line, or separated by ;). Prints the new commit's hash and subject.\n\nexample:\n  %s\n", TrailersEnv, examples[op])
 		return
 	}
 	if op == "path" {

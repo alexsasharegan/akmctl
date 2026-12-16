@@ -51,3 +51,7 @@ Proposed 2026-10-30 after a design discussion with the maintainer. Accepted by t
 ## Revert
 
 Remove the member from the schemas and fixtures and from the five operations; the `akm-commit` skill returns to its `<id>: <what happened>` message.
+
+## Errata
+
+- 2026-12-15: ADR 261215-0e7m narrows "the tool never stages or commits" for one command of the CLI binding: with `git_commits` on, `akmctl commit` stages the paths it names and commits them with the step message. With `git_commits` off the tool still never touches git, and the API and HTTP binding never commit. The rest of this decision is unchanged.

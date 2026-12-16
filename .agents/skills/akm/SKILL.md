@@ -5,7 +5,7 @@ description: Use the akmctl tool to read and change AKM records (work items, ADR
 
 # akm
 
-AKM keeps a repository's decisions, direction and work as Markdown records. `akmctl` reads, writes and checks them; it never stages, commits or pushes.
+AKM keeps a repository's decisions, direction and work as Markdown records. `akmctl` reads, writes and checks them. It never pushes, and it stages and commits only through `akmctl commit`, which works only when the repository's `git_commits` is on.
 
 The repository's `AGENTS.md` wins over this skill. The procedures are in `akm-track-work` and `akm-record-decision`.
 
@@ -26,6 +26,7 @@ Read the reference before the first use of a command.
 | Put an item's path in a shell variable   | `akmctl path <id>`         | `references/find.md`    |
 | Read the date inside an id               | `akmctl when <id>`         | `references/when.md`    |
 | Validate the records                     | `akmctl check`             | `references/check.md`   |
+| Commit a step (git_commits on)           | `akmctl commit <id>`       | `references/commit.md`  |
 | Check step commits against their diff    | `akmctl commits`           | `references/commits.md` |
 | See what happened to the work, in order  | `akmctl history`           | `references/history.md` |
 | Regenerate the ADR index                 | `akmctl index`             | `references/index.md`   |

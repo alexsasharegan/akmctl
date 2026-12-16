@@ -161,7 +161,7 @@ akmctl config git-commits on       # install the akm-commit skill (needs a git r
 akmctl config git-commits off      # remove it again; it shows what it will remove and asks first
 ```
 
-With `git-commits` on, agents commit after each logical step (a status change, or a "next step" checkpoint). The tool itself never stages or commits anything; only the skill tells the agent to.
+With `git-commits` on, agents commit after each logical step (a status change, or a "next step" checkpoint). The tool stages and commits only when asked, through `akmctl commit <id> [path...]`: it checks, stages the item and the paths named, and commits them with the step's message (`AKM_COMMIT_TRAILERS` adds attribution). With `git-commits` off, the tool never touches git.
 
 ## Obsidian Bases
 
@@ -206,7 +206,7 @@ The file's status goes `raw`, `ready`, `active`, `done`. `close` also moves it i
 ## What the unstable releases do not do
 
 - It does not support adding AKM to an existing repository (`migrate` is there but is not a supported path before 1.0.0).
-- It never stages, commits or pushes; the optional skill does the committing, only when you turn it on.
+- It never pushes, and it commits only through `akmctl commit` with `git-commits` on.
 - Windows is best effort: the tool builds and the tests run there, but a Windows-only problem does not block a release before 1.0.0.
 
 ---

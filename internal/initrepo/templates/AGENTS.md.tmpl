@@ -23,7 +23,7 @@ TODO: one sentence on what this is and who uses it.
 - Run `akmctl check` before committing records.
 - An `unknown command` or an unknown flag usually means a stale `akmctl`: run `akmctl version` and update it (`akmctl skills update` refreshes the skills) before reporting a tool bug.
 - Code and tests win over prose. When a document is wrong, fix it or say so.
-- This file wins over a shared skill where they disagree. The tool never stages or commits; stage by path.
+- This file wins over a shared skill where they disagree. The tool stages and commits only through `akmctl commit`, and only when `git_commits` is on; otherwise stage by path.
 - Without `akmctl`, use the fallbacks below and tell the maintainer to install it.
 - Mint ids with `akmctl new`. Without the tool: `id="$(date +%y%m%d)-$(LC_ALL=C tr -dc '0-9a-hjkmnp-tv-z' </dev/urandom | head -c 4)"`, then `ls {{WORK}} {{WORK}}/done {{ADR}} | grep "^$id-"` must print nothing.
 - Without the tool: decisions are in `{{ADR}}/README.md`; `grep -lE '^status: ?"?active"?$' {{WORK}}/*.md` lists active work (same for `ready`, `blocked`); read an item's `## Next` to resume it.
