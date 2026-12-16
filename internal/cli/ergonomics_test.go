@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -57,5 +58,32 @@ func TestCheckPrintsErrorsAndCountsWarnings(t *testing.T) {
 	code, _, errs := runIn(t, claimsRepo, "ls", "--warnings")
 	if code != 2 || !strings.Contains(errs, "--warnings belongs to check") {
 		t.Fatalf("ls --warnings: code %d, err %q", code, errs)
+	}
+}
+
+// TestPathPrintsWhereARecordLives: akmctl path prints one line, the record's
+// repository-relative path (or the absolute one with --abs), a closed item's path
+// in done/ included; an unknown id exits 2 (work item 261215-zkc7).
+func TestPathPrintsWhereARecordLives(t *testing.T) {
+	code, out, errs := runIn(t, repo, "path", "261022-e5f6")
+	if code != 0 || out != "docs/work/261022-e5f6-document-the-exit-codes.md\n" || errs != "" {
+		t.Fatalf("open item: code %d, out %q, err %q", code, out, errs)
+	}
+	code, out, _ = runIn(t, repo, "path", "261010-j9k0")
+	if code != 0 || out != "docs/work/done/261010-j9k0-choose-a-licence.md\n" {
+		t.Fatalf("closed item: code %d, out %q", code, out)
+	}
+	code, out, _ = runIn(t, repo, "path", "--abs", "261010-j9k0")
+	want, _ := filepath.Abs(filepath.Join(repo, "docs/work/done/261010-j9k0-choose-a-licence.md"))
+	if code != 0 || out != want+"\n" {
+		t.Fatalf("--abs: code %d, out %q, want %q", code, out, want)
+	}
+	code, out, errs = runIn(t, repo, "path", "261099-zzzz")
+	if code != 2 || out != "" || !strings.Contains(errs, "not_found") {
+		t.Fatalf("unknown id: code %d, out %q, err %q", code, out, errs)
+	}
+	code, _, errs = runIn(t, repo, "path")
+	if code != 2 || !strings.Contains(errs, "usage: akmctl path <id>") {
+		t.Fatalf("no id: code %d, err %q", code, errs)
 	}
 }

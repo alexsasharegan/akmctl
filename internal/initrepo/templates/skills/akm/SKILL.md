@@ -23,6 +23,7 @@ Read the reference before the first use of a command.
 | Read one record                          | `akmctl show <id>`         | `references/show.md`    |
 | See active, blocked and ready work       | `akmctl board`             | `references/board.md`   |
 | Get the file path of an id               | `akmctl find <id>`         | `references/find.md`    |
+| Put an item's path in a shell variable   | `akmctl path <id>`         | `references/find.md`    |
 | Read the date inside an id               | `akmctl when <id>`         | `references/when.md`    |
 | Validate the records                     | `akmctl check`             | `references/check.md`   |
 | Check step commits against their diff    | `akmctl commits`           | `references/commits.md` |

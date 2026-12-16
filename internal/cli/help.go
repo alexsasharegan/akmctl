@@ -26,6 +26,7 @@ var examples = map[string]string{
 	"log":     `akmctl log 261101-m3pv "Found the flag parser in cli.go."`,
 	"ls":      "akmctl ls --status ready,active --fields title",
 	"migrate": "akmctl migrate --mode report",
+	"path":    "akmctl path 261101-m3pv --abs",
 	"preview": "akmctl preview --writes writes.json",
 	"apply":   "akmctl apply --writes writes.json",
 	"new":     "akmctl new work fix-the-parser --parent 261101-m3pv --kind bug",
@@ -46,7 +47,7 @@ var examples = map[string]string{
 
 // commandNames lists every command help covers: the operations and ui.
 func commandNames() []string {
-	names := append(api.Operations(), "ui", "agents", "split")
+	names := append(api.Operations(), "ui", "agents", "split", "path")
 	sort.Strings(names)
 	return names
 }
@@ -59,6 +60,10 @@ func commandUsage(w io.Writer, op string) {
 	}
 	if op == "split" {
 		fmt.Fprintf(w, "usage: akmctl split [id] [slug...] [flags]\n\nflags:\n  --kind <kind>      the kind of every child\n  --priority <n>     the priority of every child (default: the parent's)\n  --as-of <text>\n  --repo <dir>  --format json|table|ids\n\nFiles one raw work item per slug under <id> (each is a `new`), prints each one's commit message, then what the parent still needs: its Goal and Next, its claim and its status. It edits none of that.\n\nexample:\n  %s\n", examples[op])
+		return
+	}
+	if op == "path" {
+		fmt.Fprintf(w, "usage: akmctl path <id> [flags]\n\nflags:\n  --abs         print the absolute path (default: relative to the repository root)\n  --repo <dir>\n\nPrints the path of one record and nothing else, wherever it lives (a closed work item is under done/), so a shell can take it whole even when it holds spaces. An unknown id prints an error and exits 2.\n\nexample:\n  %s\n", examples[op])
 		return
 	}
 	if op == "agents" {
