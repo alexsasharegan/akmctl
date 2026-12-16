@@ -1,12 +1,11 @@
 ---
 id: "261215-jn0t"
 title: Tests fail once the fixture repositories' active items are 30 days old (WK10 against the real clock)
-status: active
+status: done
 kind: bug
 created: 2026-12-15
 updated: 2026-12-15
-claimed_by: claude-opus-5-5-agent-ergonomics
-claimed_at: 2026-12-16T04:28
+closed: 2026-12-15
 ---
 
 # Tests fail once the fixture repositories' active items are 30 days old (WK10 against the real clock)
@@ -20,8 +19,6 @@ Done when:
 - [x] Every test and conformance case that runs `check` on a fixture repository passes a fixed `as_of` (or the runner fixes the clock, ADR 261108-15dw), and `go test ./...` passes with the system date set a year ahead.
 
 ## Next
-
-Fix the clock of check in the tests and in migrate.
 
 ## Outcome
 
