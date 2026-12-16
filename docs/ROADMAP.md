@@ -2,6 +2,8 @@
 
 ## Now
 
+- [261215-615j] Release v0.4.2 (agent ergonomics: `commit`, `path`, quiet `check`, `AKM_AGENT`)
+
 One thread is in flight, Windows support. What is left in it waits on the maintainer or on the first Windows user:
 
 - [261108-2ncf] Basic Windows support (the parent; its installers, harness and audit are done)
