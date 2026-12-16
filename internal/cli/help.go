@@ -100,6 +100,9 @@ func commandUsage(w io.Writer, op string) {
 	if op == "set" {
 		fmt.Fprintf(w, "  fields are key=value arguments (or --changes with a JSON object); a list field takes commas: blocked_by=a,b (a JSON array or [a,b] is read as the same list; null empties it)\n")
 	}
+	if op == "check" {
+		fmt.Fprintf(w, "  --warnings  print every warning; by default the text view prints the errors and only the number of warnings (--rules and --format json show all)\n")
+	}
 	if _, ok := params["as"]; ok {
 		fmt.Fprintf(w, "  --as is read from $%s when the flag is left out; the flag wins\n", AgentEnv)
 	}

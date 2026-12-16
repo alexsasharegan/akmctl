@@ -71,6 +71,7 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 	req := api.Request{}
 	var pos []string
 	yes, noInput := false, false
+	showWarnings := false // check: print every warning, not only their count
 	rest := args[1:]
 	for i := 0; i < len(rest); i++ {
 		a := rest[i]
@@ -126,6 +127,13 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 				return 2
 			}
 			req["done"] = false
+			continue
+		case "warnings":
+			if op != "check" {
+				fmt.Fprintf(stderr, "akmctl: --warnings belongs to check\n")
+				return 2
+			}
+			showWarnings = true
 			continue
 		case "out":
 			v, _ := value()
@@ -383,7 +391,12 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		}
 		fmt.Fprintln(stderr, "akmctl: handoff written to", outFile)
 	}
-	print(stdout, stderr, format, op, resp, aerr == nil)
+	if op == "check" && format == "table" && aerr == nil {
+		// --rules asks for named rules: show what they find, warnings too
+		checkText(stdout, resp, showWarnings || req["rules"] != nil)
+	} else {
+		print(stdout, stderr, format, op, resp, aerr == nil)
+	}
 	if aerr != nil {
 		return 2
 	}
@@ -713,26 +726,7 @@ func text(w io.Writer, op string, resp api.Obj) {
 		sk, _ := resp.Get("skipped")
 		fmt.Fprintf(w, "%v AKM step commits checked, %v other commits skipped\n", ck, sk)
 	case "check":
-		fs, _ := resp.Get("findings")
-		for _, f := range fs.([]api.Obj) {
-			file, _ := f.Get("file")
-			line, _ := f.Get("line")
-			rule, _ := f.Get("rule")
-			sev, _ := f.Get("severity")
-			msg, _ := f.Get("message")
-			loc := ""
-			if file != nil {
-				loc = fmt.Sprint(file)
-				if line != nil {
-					loc += fmt.Sprintf(":%v", line)
-				}
-				loc += ": "
-			}
-			fmt.Fprintf(w, "%s[%v] %v %v\n", loc, sev, rule, msg)
-		}
-		e, _ := resp.Get("errors")
-		wn, _ := resp.Get("warnings")
-		fmt.Fprintf(w, "%v errors, %v warnings\n", e, wn)
+		checkText(w, resp, true)
 	case "init":
 		dir, _ := resp.Get("dir")
 		wr, _ := resp.Get("written")
@@ -861,6 +855,42 @@ func text(w io.Writer, op string, resp api.Obj) {
 		v, _ := t.(api.Obj).Get("version")
 		fmt.Fprintf(w, "%v %v (API %v)\n", n, v, api.Version)
 	}
+}
+
+// checkText prints the findings of check and the count line. With all false it
+// prints the errors and only the number of warnings: a clean repository can hold
+// many standing warnings, and an agent that checks before each commit needs the
+// errors (work item 261215-zkc7). The count line always starts "N errors, M warnings".
+func checkText(w io.Writer, resp api.Obj, all bool) {
+	fs, _ := resp.Get("findings")
+	hidden := 0
+	for _, f := range fs.([]api.Obj) {
+		file, _ := f.Get("file")
+		line, _ := f.Get("line")
+		rule, _ := f.Get("rule")
+		sev, _ := f.Get("severity")
+		msg, _ := f.Get("message")
+		if sev != "E" && !all {
+			hidden++
+			continue
+		}
+		loc := ""
+		if file != nil {
+			loc = fmt.Sprint(file)
+			if line != nil {
+				loc += fmt.Sprintf(":%v", line)
+			}
+			loc += ": "
+		}
+		fmt.Fprintf(w, "%s[%v] %v %v\n", loc, sev, rule, msg)
+	}
+	e, _ := resp.Get("errors")
+	wn, _ := resp.Get("warnings")
+	if hidden > 0 {
+		fmt.Fprintf(w, "%v errors, %v warnings (not shown; akmctl check --warnings prints them)\n", e, wn)
+		return
+	}
+	fmt.Fprintf(w, "%v errors, %v warnings\n", e, wn)
 }
 
 // writeDiff prints the diff of a dry run in unified form.

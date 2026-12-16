@@ -63,7 +63,7 @@ A repository whose `AGENTS.md` asks for ids in chat overrides this section.
 
 ## Habits
 
-- Run `akmctl check` before a commit; fix errors, read warnings.
+- Run `akmctl check` before a commit and fix the errors it prints; `akmctl check --warnings` lists the warnings it only counts.
 - If `akmctl skills` says the repository's skills are newer than your `akmctl`, read `references/skills.md` before you go on.
 - A refusal (`refused`, `stale`, `ambiguous`) is information: read `details.reason`, do not retry blindly.
 - `--format json` gives the full response when the text form is not enough.
