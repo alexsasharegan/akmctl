@@ -1,10 +1,12 @@
 ---
 id: "261215-zkc7"
 title: "Agent ergonomics: --as from AKM_AGENT, quiet check, path, help that teaches"
-status: raw
+status: active
 kind: feature
 created: 2026-12-15
 updated: 2026-12-15
+claimed_by: claude-opus-5-5-agent-ergonomics
+claimed_at: 2026-12-16T04:03
 ---
 
 # Agent ergonomics: --as from AKM_AGENT, quiet check, path, help that teaches
@@ -22,6 +24,11 @@ Done when:
 - [ ] `akmctl commit`: conflicts with ADRs 261029-nyv6 and 261030-tbkh (the tool never stages or commits). Not built; a proposed ADR describes it for the maintainer to decide.
 - [ ] CHANGELOG Unreleased entries, glossary terms, help, skills (both copies) and README updated.
 
+## Next
+
+Build AKM_AGENT for --as in internal/cli, with a test.
+
 ## Log
 
 - 2026-12-15: filed.
+- 2026-12-15 21:03-07:00: claimed (claude-opus-5-5-agent-ergonomics).
