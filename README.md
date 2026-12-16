@@ -185,10 +185,11 @@ Done when:
 EOF
 # the task is now "ready": it has a goal and a way to know when it is done
 
+akmctl section 261029-6p3c Next --text "Build the form."
 akmctl claim 261029-6p3c --as alex
 # status: active, claimed_by: alex. Other people and agents see that it is taken
+# (claim refuses an empty Next; with AKM_AGENT=alex in the environment, --as can be left out)
 
-akmctl section 261029-6p3c Next --text "Build the form."
 akmctl section 261029-6p3c Log --mode append --text "- 2026-10-29: form built"
 # keep Next current and add dated Log lines as you work
 
