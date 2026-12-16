@@ -19,6 +19,10 @@ import (
 // -ldflags "-X github.com/alexsasharegan/akmctl/internal/cli.Version=0.1.0".
 var Version = "0.0.0-dev"
 
+// AgentEnv names the environment variable that gives --as its value when the
+// flag is left out (claim). The flag wins.
+const AgentEnv = "AKM_AGENT"
+
 // positional names the parameter that takes the positional arguments.
 var positional = map[string][]string{"search": {"text"}, "show": {"id"}, "find": {"id"}, "when": {"id"}, "new": {"kind", "slug"}, "close": {"id", "status"}, "claim": {"id"}, "release": {"id"}, "init": {"dir"}, "set": {"id"}, "section": {"id", "name"}, "tick": {"id", "item"}, "remove": {"id", "item"}, "log": {"id", "text"}, "skills": {"mode"}}
 
@@ -306,6 +310,16 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		}
 		for i, v := range pos {
 			req[names[i]] = v
+		}
+	}
+	if _, takesAs := known["as"]; takesAs {
+		if _, given := req["as"]; !given {
+			if v := strings.TrimSpace(os.Getenv(AgentEnv)); v != "" {
+				req["as"] = v
+			} else if spec, _ := api.Param(op, "as"); spec.Required {
+				fmt.Fprintf(stderr, "akmctl %s: no claim name: pass --as <name> or set %s (a name unique to this session, for example claude-sonnet-5-5-fix-parser)\n", op, AgentEnv)
+				return 2
+			}
 		}
 	}
 	info := api.Info{Name: "akmctl", Version: Version}
