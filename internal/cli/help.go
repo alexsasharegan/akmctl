@@ -75,6 +75,10 @@ func commandUsage(w io.Writer, op string) {
 	var head strings.Builder
 	for _, p := range pos {
 		skip[p] = true
+		if spec, ok := api.Param(op, p); ok && spec.Enum != nil {
+			head.WriteString(" <" + enumText(spec.Enum, "|") + ">")
+			continue
+		}
 		head.WriteString(" [" + p + "]")
 	}
 	fmt.Fprintf(w, "usage: akmctl %s%s [flags]\n", op, head.String())
@@ -89,6 +93,14 @@ func commandUsage(w io.Writer, op string) {
 	fmt.Fprintf(w, "\nflags:\n")
 	for _, k := range names {
 		flag := "--" + strings.ReplaceAll(k, "_", "-")
+		if spec, _ := api.Param(op, k); spec.Enum != nil {
+			if spec.Kind == "strings" {
+				fmt.Fprintf(w, "  %s <a,b>  (each one of: %s)\n", flag, enumText(spec.Enum, ", "))
+			} else {
+				fmt.Fprintf(w, "  %s <%s>\n", flag, enumText(spec.Enum, "|"))
+			}
+			continue
+		}
 		switch params[k] {
 		case "bool":
 			fmt.Fprintf(w, "  %s\n", flag)

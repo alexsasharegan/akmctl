@@ -87,3 +87,63 @@ func TestPathPrintsWhereARecordLives(t *testing.T) {
 		t.Fatalf("no id: code %d, err %q", code, errs)
 	}
 }
+
+// TestUsageErrorsTeach: an enum error lists the allowed values and the usage
+// line, help lists the values, enum values are read in any case, and a refused
+// claim prints the commands that fix it (work item 261215-zkc7).
+func TestUsageErrorsTeach(t *testing.T) {
+	code, _, errs := runIn(t, repo, "new", "project", "x")
+	if code != 2 || !strings.Contains(errs, "allowed values for kind: work, adr") || !strings.Contains(errs, "usage: akmctl new <work|adr> [slug] [flags]") || !strings.Contains(errs, "--kind feature|bug|chore|spike") {
+		t.Fatalf("new project: code %d, err %q", code, errs)
+	}
+	code, _, errs = runIn(t, repo, "close", "261022-e5f6", "finished", "--dry-run")
+	if code != 2 || !strings.Contains(errs, "allowed values for status: done, dropped") {
+		t.Fatalf("close finished: code %d, err %q", code, errs)
+	}
+	code, _, errs = runIn(t, repo, "migrate", "--mode", "nope")
+	if code != 2 || !strings.Contains(errs, "allowed values for --mode: report, plan, apply-safe, handoff") {
+		t.Fatalf("migrate --mode: code %d, err %q", code, errs)
+	}
+	code, _, errs = runIn(t, repo, "set", "261022-e5f6", "--status", "ready", "--dry-run")
+	if code != 2 || !strings.Contains(errs, "akmctl set <id> status=ready") || !strings.Contains(errs, "usage: akmctl set") {
+		t.Fatalf("set --status: code %d, err %q", code, errs)
+	}
+	code, _, errs = runIn(t, repo, "show", "261022-e5f6", "extra")
+	if code != 2 || !strings.Contains(errs, "usage: akmctl show [id] [flags]") {
+		t.Fatalf("show extra: code %d, err %q", code, errs)
+	}
+	// help lists the values
+	var out, errb bytes.Buffer
+	Run([]string{"section", "--help"}, &out, &errb, ".")
+	if !strings.Contains(out.String(), "--mode <replace|append>") {
+		t.Fatalf("section help: %q", out.String())
+	}
+	out.Reset()
+	Run([]string{"ls", "--help"}, &out, &errb, ".")
+	if !strings.Contains(out.String(), "--status <a,b>  (each one of: raw, ready, active, blocked, done, dropped,") {
+		t.Fatalf("ls help: %q", out.String())
+	}
+	// any case
+	code, outs, errs := runIn(t, repo, "section", "261022-e5f6", "Next", "--mode", "Append", "--text", "more", "--dry-run")
+	if code != 0 {
+		t.Fatalf("--mode Append: code %d, out %q, err %q", code, outs, errs)
+	}
+	code, outs, errs = runIn(t, repo, "ls", "--status", "READY", "--format", "IDS")
+	if code != 0 || outs != "261022-e5f6\n" {
+		t.Fatalf("--status READY: code %d, out %q, err %q", code, outs, errs)
+	}
+	// JSON keeps the API's error alone
+	code, outs, errs = runIn(t, repo, "new", "project", "x", "--format", "json")
+	if code != 2 || errs != "" || !strings.Contains(outs, `"ok":false`) {
+		t.Fatalf("json: code %d, out %q, err %q", code, outs, errs)
+	}
+	// claim refusals print the fix
+	code, _, errs = runIn(t, "../../testdata/api/repos/claimsnonext", "claim", "261022-e5f6", "--as", "a", "--dry-run")
+	if code != 2 || !strings.Contains(errs, `akmctl section 261022-e5f6 Next --text "<the next step>"`) {
+		t.Fatalf("empty Next: code %d, err %q", code, errs)
+	}
+	code, _, errs = runIn(t, claimsRepo, "claim", "261026-m1n2", "--as", "a", "--dry-run")
+	if code != 2 || !strings.Contains(errs, "akmctl set 261026-m1n2 status=ready") || !strings.Contains(errs, "akmctl section 261026-m1n2 Goal") {
+		t.Fatalf("raw: code %d, err %q", code, errs)
+	}
+}

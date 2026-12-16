@@ -182,6 +182,7 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 			continue
 		case "format":
 			v, ok := value()
+			v = strings.ToLower(v)
 			if !ok || (v != "json" && v != "table" && v != "ids") {
 				fmt.Fprintln(stderr, "akmctl: --format needs json, table or ids")
 				return 2
@@ -276,7 +277,7 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 			for _, kv := range pos[1:] {
 				k, raw, ok := strings.Cut(kv, "=")
 				if !ok || k == "" {
-					fmt.Fprintf(stderr, "akmctl set: %q is not key=value\n", kv)
+					fmt.Fprintf(stderr, "akmctl set: %q is not key=value; set takes fields as key=value arguments, not flags: akmctl set <id> status=ready priority=2\n%s", kv, usageHint(op))
 					return 2
 				}
 				changes[k] = parseFieldValue(k, raw)
@@ -303,7 +304,7 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		}
 	case op == "tick" || op == "remove":
 		if len(pos) > 2 {
-			fmt.Fprintf(stderr, "akmctl %s: unexpected argument %q\n", op, pos[2])
+			fmt.Fprintf(stderr, "akmctl %s: unexpected argument %q\n%s", op, pos[2], usageHint(op))
 			return 2
 		}
 		for i, v := range pos {
@@ -316,19 +317,20 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		}
 	default:
 		if len(pos) > len(names) {
-			fmt.Fprintf(stderr, "akmctl %s: unexpected argument %q\n", op, pos[len(names)])
+			fmt.Fprintf(stderr, "akmctl %s: unexpected argument %q\n%s", op, pos[len(names)], usageHint(op))
 			return 2
 		}
 		for i, v := range pos {
 			req[names[i]] = v
 		}
 	}
+	foldEnums(op, req)
 	if _, takesAs := known["as"]; takesAs {
 		if _, given := req["as"]; !given {
 			if v := strings.TrimSpace(os.Getenv(AgentEnv)); v != "" {
 				req["as"] = v
 			} else if spec, _ := api.Param(op, "as"); spec.Required {
-				fmt.Fprintf(stderr, "akmctl %s: no claim name: pass --as <name> or set %s (a name unique to this session, for example claude-sonnet-5-5-fix-parser)\n", op, AgentEnv)
+				fmt.Fprintf(stderr, "akmctl %s: no claim name: pass --as <name> or set %s (a name unique to this session, for example claude-sonnet-5-5-fix-parser)\n%s", op, AgentEnv, usageHint(op))
 				return 2
 			}
 		}
@@ -401,6 +403,9 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		print(stdout, stderr, format, op, resp, aerr == nil)
 	}
 	if aerr != nil {
+		if format != "json" {
+			teach(stderr, op, req, aerr)
+		}
 		return 2
 	}
 	if clean, ok := resp.Get("clean"); ok && clean == false {

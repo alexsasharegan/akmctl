@@ -20,13 +20,13 @@ Done when:
 - [x] `claim` (every command with `--as`) takes its name from `AKM_AGENT` when `--as` is left out; the flag wins; with neither, the error names both. Tests.
 - [x] `check` text view prints errors in full and only a count of warnings; `--warnings` prints them all. JSON output and exit codes unchanged; the Windows smoke check (`0 errors`) still matches. Tests.
 - [x] `akmctl path <id>` prints the item's repository-relative path wherever it lives (done/ included), `--abs` the absolute one; unknown id exits non-zero with a message. Tests.
-- [ ] Usage errors teach: an enum parameter's error lists the allowed values, help lists them, a usage error prints the command's usage line, a claim refused on an empty Next prints the `section` command that fixes it, a claim of a raw item says how to make it ready, and enum values are read case-insensitively on the command line. Tests.
+- [x] Usage errors teach: an enum parameter's error lists the allowed values, help lists them, a usage error prints the command's usage line, a claim refused on an empty Next prints the `section` command that fixes it, a claim of a raw item says how to make it ready, and enum values are read case-insensitively on the command line. Tests.
 - [ ] `akmctl commit`: conflicts with ADRs 261029-nyv6 and 261030-tbkh (the tool never stages or commits). Not built; a proposed ADR describes it for the maintainer to decide.
 - [ ] CHANGELOG Unreleased entries, glossary terms, help, skills (both copies) and README updated.
 
 ## Next
 
-Make usage errors teach: enum values in help and errors, the usage line on a usage error, fix commands for claim refusals.
+Draft the proposed ADR for an opt-in akmctl commit; then open the pull request.
 
 ## Log
 
@@ -38,3 +38,5 @@ Make usage errors teach: enum values in help and errors, the usage line on a usa
 - 2026-12-15 21:06-07:00: check text view: errors in full, a count of warnings; --warnings (and --rules) prints them. JSON and exit codes unchanged; the count line still starts N errors, M warnings for scripts/windows-smoke.ps1.
 - 2026-12-15 21:07-07:00: ticked "`akmctl path <id>` prints the item's repository-relative path wherever it lives (done/ included), `--abs` the absolute one; unknown id exits non-zero with a message. Tests.": TestPathPrintsWhereARecordLives
 - 2026-12-15 21:07-07:00: akmctl path <id> [--abs] added as a CLI command over find (internal/cli/path.go); runAgents and runPath share openRepo.
+- 2026-12-15 21:10-07:00: ticked "Usage errors teach: an enum parameter's error lists the allowed values, help lists them, a usage error prints the command's usage line, a claim refused on an empty Next prints the `section` command that fixes it, a claim of a raw item says how to make it ready, and enum values are read case-insensitively on the command line. Tests.": TestUsageErrorsTeach
+- 2026-12-15 21:10-07:00: Usage errors teach (internal/cli/teach.go): enum values in help and errors, the usage line on usage errors, fix commands for claim refusals, enum values in any case. claim --next not added: ADR 261101-09yd chose the refusal over that parameter.
