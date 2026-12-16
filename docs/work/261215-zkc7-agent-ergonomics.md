@@ -7,6 +7,7 @@ created: 2026-12-15
 updated: 2026-12-15
 claimed_by: claude-opus-5-5-agent-ergonomics
 claimed_at: 2026-12-16T04:03
+decisions: [261215-0e7m]
 ---
 
 # Agent ergonomics: --as from AKM_AGENT, quiet check, path, help that teaches
@@ -21,12 +22,12 @@ Done when:
 - [x] `check` text view prints errors in full and only a count of warnings; `--warnings` prints them all. JSON output and exit codes unchanged; the Windows smoke check (`0 errors`) still matches. Tests.
 - [x] `akmctl path <id>` prints the item's repository-relative path wherever it lives (done/ included), `--abs` the absolute one; unknown id exits non-zero with a message. Tests.
 - [x] Usage errors teach: an enum parameter's error lists the allowed values, help lists them, a usage error prints the command's usage line, a claim refused on an empty Next prints the `section` command that fixes it, a claim of a raw item says how to make it ready, and enum values are read case-insensitively on the command line. Tests.
-- [ ] `akmctl commit`: conflicts with ADRs 261029-nyv6 and 261030-tbkh (the tool never stages or commits). Not built; a proposed ADR describes it for the maintainer to decide.
+- [x] `akmctl commit`: conflicts with ADRs 261029-nyv6 and 261030-tbkh (the tool never stages or commits). Not built; a proposed ADR describes it for the maintainer to decide.
 - [ ] CHANGELOG Unreleased entries, glossary terms, help, skills (both copies) and README updated.
 
 ## Next
 
-Draft the proposed ADR for an opt-in akmctl commit; then open the pull request.
+Close the item and open the pull request.
 
 ## Log
 
@@ -40,3 +41,5 @@ Draft the proposed ADR for an opt-in akmctl commit; then open the pull request.
 - 2026-12-15 21:07-07:00: akmctl path <id> [--abs] added as a CLI command over find (internal/cli/path.go); runAgents and runPath share openRepo.
 - 2026-12-15 21:10-07:00: ticked "Usage errors teach: an enum parameter's error lists the allowed values, help lists them, a usage error prints the command's usage line, a claim refused on an empty Next prints the `section` command that fixes it, a claim of a raw item says how to make it ready, and enum values are read case-insensitively on the command line. Tests.": TestUsageErrorsTeach
 - 2026-12-15 21:10-07:00: Usage errors teach (internal/cli/teach.go): enum values in help and errors, the usage line on usage errors, fix commands for claim refusals, enum values in any case. claim --next not added: ADR 261101-09yd chose the refusal over that parameter.
+- 2026-12-15 21:11-07:00: ticked "`akmctl commit`: conflicts with ADRs 261029-nyv6 and 261030-tbkh (the tool never stages or commits). Not built; a proposed ADR describes it for the maintainer to decide.": ADR 261215-0e7m (proposed)
+- 2026-12-15 21:11-07:00: akmctl commit not built: ADRs 261029-nyv6 and 261030-tbkh (accepted) say the tool never stages or commits. Drafted proposed ADR 261215-0e7m with the command's design for the maintainer. Filed 261215-jn0t for the 20 clock-dependent test failures on main.
