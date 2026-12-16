@@ -813,7 +813,7 @@ def main():
     last_h = [l for l in brf[E5F6].split("\n") if l.startswith("## ")][-1][3:]
     f8 = [dict(rule="B1", severity="W", file=E5F6, line=line_of(brf, E5F6, "*\ttab step"), id="261022-e5f6", message="line %d: tab after a list marker; akmctl cannot edit the \"%s\" section" % (line_of(brf, E5F6, "*\ttab step"), last_h), **{"class": None})]
     case("check", 8, "a construct akmctl cannot edit is a warning", "bodyrefusal", dict(as_of=AS_OF), ok("check", dict(as_of=AS_OF), clean=True, errors=0, warnings=1, count=1, findings=f8, reconcile=dict(state="current")))
-    req = {}
+    req = dict(as_of=AS_OF)  # the staleness rule WK10 reads the clock (work item 261215-jn0t)
     case("migrate", 1, "a repository on the current layout has nothing to migrate", "basic", req, ok("migrate", req, mode="report", **{"from": "0.4.0"}, to="0.4.0", state="current", steps=[], findings=[], clean=True))
     # find, when
     r = next(r for r in recs if r["id"] == "261022-e5f6"); req = dict(id=r["id"])

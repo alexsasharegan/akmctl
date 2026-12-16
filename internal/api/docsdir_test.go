@@ -42,7 +42,7 @@ func TestCustomDocsDirEndToEnd(t *testing.T) {
 		t.Errorf(".gitignore %q", b)
 	}
 
-	c := mustOK(t, base, "check", Request{})
+	c := mustOK(t, base, "check", Request{"as_of": "2026-10-28"})
 	if e, _ := c.Get("errors"); e != 0 {
 		t.Fatalf("check after init: %v", c)
 	}
@@ -101,7 +101,7 @@ func TestCustomDocsDirEndToEnd(t *testing.T) {
 	if !exists(base, ".agents/skills/akm-commit/SKILL.md") {
 		t.Error("skill not installed")
 	}
-	if c := mustOK(t, base, "check", Request{}); true {
+	if c := mustOK(t, base, "check", Request{"as_of": "2026-10-28"}); true {
 		if e, _ := c.Get("errors"); e != 0 {
 			t.Errorf("check after config on: %v", c)
 		}
@@ -147,7 +147,7 @@ func TestCustomDocsDirFindingPaths(t *testing.T) {
 	os.WriteFile(filepath.Join(base, "knowledge", ".akm-deny"), []byte("forbidden phrase\nre:(\n"), 0o644)
 	a, _ := os.ReadFile(filepath.Join(base, "AGENTS.md"))
 	os.WriteFile(filepath.Join(base, "AGENTS.md"), append(a, "\nthe forbidden phrase\n"...), 0o644)
-	c := mustOK(t, base, "check", Request{})
+	c := mustOK(t, base, "check", Request{"as_of": "2026-10-28"})
 	paths := strings.Join(findingPaths(c), " ")
 	if !strings.Contains(paths, "knowledge/.layout") || !strings.Contains(paths, "knowledge/.akm-deny") {
 		t.Errorf("finding paths %q in %v", paths, c)

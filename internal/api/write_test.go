@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/alexsasharegan/akmctl/internal/check"
 	"github.com/alexsasharegan/akmctl/internal/record"
@@ -66,10 +67,15 @@ func read(t *testing.T, root, rel string) string {
 	return string(b)
 }
 
+// fixtureDay is the clock of check in tests: the fixture repositories are dated
+// October 2026, and the staleness rule WK10 must not depend on the day the tests
+// run (work item 261215-jn0t).
+var fixtureDay = time.Date(2026, 10, 28, 12, 0, 0, 0, time.UTC)
+
 func clean(t *testing.T, root string) {
 	t.Helper()
 	repo, _ := record.Load(root)
-	if res := check.Run(repo, check.Options{}); len(res.Findings) != 0 {
+	if res := check.Run(repo, check.Options{AsOf: fixtureDay}); len(res.Findings) != 0 {
 		t.Fatalf("check: %+v", res.Findings)
 	}
 }
@@ -115,7 +121,7 @@ func TestNewADRNeedsIndexRun(t *testing.T) {
 	root := copyRepo(t, "basic", "")
 	mustOK(t, root, "new", Request{"kind": "adr", "slug": "use-sqlite", "title": "Use SQLite", "as_of": "2026-10-28", "fields": map[string]any{"scope": []any{"src/store/"}}})
 	repo, _ := record.Load(root)
-	res := check.Run(repo, check.Options{})
+	res := check.Run(repo, check.Options{AsOf: fixtureDay})
 	if len(res.Findings) != 1 || res.Findings[0].Rule != "A4" {
 		t.Fatalf("%+v", res.Findings)
 	}

@@ -87,7 +87,7 @@ func TestCloseRewritesLinks(t *testing.T) {
 		}
 	}
 	// nothing is left broken
-	ck, _ := Marshal(mustOK(t, root, "check", Request{}))
+	ck, _ := Marshal(mustOK(t, root, "check", Request{"as_of": "2026-10-28"}))
 	if r := string(ck); strings.Count(r, `"L1"`) != 1 || !strings.Contains(r, "link missing.md does not resolve") { // only the link that was already broken
 		t.Errorf("check reports broken links after close:\n%s", r)
 	}
