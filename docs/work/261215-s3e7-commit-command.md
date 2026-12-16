@@ -1,11 +1,13 @@
 ---
 id: "261215-s3e7"
 title: "akmctl commit: stage by path and commit a step with its message, when git_commits is on"
-status: raw
+status: active
 kind: feature
 decisions: [261215-0e7m]
 created: 2026-12-15
 updated: 2026-12-15
+claimed_by: claude-opus-5-5-agent-ergonomics
+claimed_at: 2026-12-16T04:28
 ---
 
 # akmctl commit: stage by path and commit a step with its message, when git_commits is on
@@ -23,6 +25,11 @@ Done when:
 - [ ] ADR 261215-0e7m accepted; ADRs 261029-nyv6 and 261030-tbkh carry an errata note pointing at it; the index regenerated.
 - [ ] Tests, CHANGELOG, help with an example, glossary, API spec, architecture, README, skills (both copies).
 
+## Next
+
+Accept the ADR, add the errata notes, document the command.
+
 ## Log
 
 - 2026-12-15: filed.
+- 2026-12-15 21:28-07:00: claimed (claude-opus-5-5-agent-ergonomics).
