@@ -1,13 +1,12 @@
 ---
 id: "261215-s3e7"
 title: "akmctl commit: stage by path and commit a step with its message, when git_commits is on"
-status: active
+status: done
 kind: feature
 decisions: [261215-0e7m]
 created: 2026-12-15
 updated: 2026-12-15
-claimed_by: claude-opus-5-5-agent-ergonomics
-claimed_at: 2026-12-16T04:28
+closed: 2026-12-15
 ---
 
 # akmctl commit: stage by path and commit a step with its message, when git_commits is on
@@ -27,7 +26,13 @@ Done when:
 
 ## Next
 
-Close the item; mark the pull request ready.
+## Outcome
+
+1. `akmctl commit <id> [path...]` in internal/cli/commit.go, with `-m`/`--message`, repeatable `--trailer`, `AKM_COMMIT_TRAILERS` and `--dry-run`. The step comes from `api.StepOf` (the item at HEAD against now) and the message from `api.StepMessage`, the code the write operations use. It refuses with `git_commits` off or outside a work tree, stops on a check error with nothing staged, and commits only the named paths (`git commit -F - -- <paths>`).
+2. Proof: `TestCommitMakesTheStepCommit` and `TestCommitRefusals` (temporary git repositories) and `TestStepOf`. Used for this item's own claim commit and code commit.
+3. ADR 261215-0e7m accepted (maintainer, in chat, 2026-12-15); errata notes in 261029-nyv6 and 261030-tbkh; index regenerated. Docs: CHANGELOG, help and example, glossary, API spec sections 5 and 7, architecture, README, AGENTS.md and its template, the akm and akm-commit skills (both copies) with a new `commit` reference; the init conformance cases and the commitson fixture follow.
+
+Verified: gofmt, go vet (and GOOS=windows on the changed packages), go test -race ./... pass; npm run format:check and schemas pass; akmctl check 0 errors.
 
 ## Log
 
